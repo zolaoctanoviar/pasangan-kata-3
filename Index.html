@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kuis Analogi Kata | + Laporan Akhir</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0f172a;
+            font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+            padding: 24px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glass-card {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .top-bar {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            padding: 1.2rem 2rem;
+            color: white;
+        }
+
+        .top-bar h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            background: #facc15;
+            color: #0f172a;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            background: #0f172a80;
+            padding: 8px 16px;
+            border-radius: 60px;
+            width: fit-content;
+            backdrop-filter: blur(2px);
+        }
+
+        .stats-row span {
+            font-weight: 800;
+            color: #facc15;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .question {
+            background: #f8fafc;
+            padding: 1.4rem;
+            border-radius: 1.5rem;
+            margin-bottom: 1.8rem;
+            border-left: 6px solid #3b82f6;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .question p {
+            font-size: 1.45rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #0c4a6e;
+        }
+
+        .placeholder-highlight {
+            background: #e2e8f0;
+            padding: 0.1rem 0.5rem;
+            border-radius: 20px;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 1.5rem 0;
+        }
+
+        .opt {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 100px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .opt:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            transform: scale(0.99);
+        }
+
+        .opt-letter {
+            background: #eef2ff;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            font-weight: 800;
+            color: #1e40af;
+        }
+
+        .opt.correct-highlight {
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .opt.wrong-highlight {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .opt.selected-opt {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+
+        .feedback {
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 12px 18px;
+            font-size: 0.9rem;
+            margin: 16px 0;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #334155;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #16a34a;
+        }
+
+        .btn-warning {
+            background: #ea580c;
+        }
+
+        .progress-text {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 16px;
+        }
+
+        /* summary mode styles */
+        .summary-container {
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .answer-row {
+            background: #fefce8;
+            margin-bottom: 12px;
+            border-radius: 20px;
+            padding: 12px 16px;
+            border-left: 5px solid;
+        }
+
+        .answer-row.correct-sum {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+        }
+
+        .answer-row.wrong-sum {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+        }
+
+        .score-circle {
+            background: #1e293b;
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 60px;
+            color: #facc15;
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin: 12px 0;
+        }
+
+        hr {
+            margin: 16px 0;
+        }
+    </style>
+    <script src="https://sql.js.org/dist/sql-wasm.js"></script>
+</head>
+<body>
+<div class="glass-card" id="appRoot">
+    <div class="top-bar">
+        <h2>🧠 Latihan Analogi <span class="badge">pasangan kata</span></h2>
+        <div class="stats-row">
+            <div>📌 Soal ke: <span id="qNum">0</span> / <span id="totalQ">0</span></div>
+            <div>🏆 Skor: <span id="currentScore">0</span></div>
+        </div>
+    </div>
+    <div class="content" id="dynamicArea">
+        <div style="text-align:center; padding: 2rem;">⚡ Memuat database (SQLite)...</div>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // Data lengkap 25 soal
+    // --------------------------------------------------------------
+    const SOAL_DATA = [
+        { stem: "_____ berhubungan dengan TULANG, sebagaimana GEDUNG berhubungan dengan _____", options: ["Belulang – ber-AC", "Tingkat – bertingkat", "Tua – kota", "Tubuh – rangka", "Kurus – kokoh"], correct: 1 },
+        { stem: "_____ berhubungan dengan SISWA, sebagaimana DOSEN berhubungan dengan _____", options: ["Guru – perguruan tinggi", "Guru – kuliah", "Mahasiswa – guru", "Belajar – pengajar", "SMA - mahasiswa"], correct: 1 },
+        { stem: "_____ berhubungan dengan KAPAL, sebagaimana PESAWAT UDARA berhubungan dengan _____", options: ["Angkatan laut – angkatan darat", "Pelaut – penerbang", "Prajurit – pilot", "Ikan – polusi", "Sungai – oksigen"], correct: 1 },
+        { stem: "_____ berhubungan dengan CANGKIR, sebagaimana MAKANAN berhubungan dengan _____", options: ["Minuman – kue", "Minuman – piring", "Kaca – piring", "Pecah – basi", "Air – manis"], correct: 1 },
+        { stem: "_____ berhubungan dengan ES, sebagaimana PELINDUNG berhubungan dengan _____", options: ["Salju – jaket", "Beku – panas", "Pendingin – payung", "Minuman – hujan", "Air – pengaman"], correct: 2 },
+        { stem: "_____ berhubungan dengan STERIL, sebagaimana SUAMI berhubungan dengan _____", options: ["Bersih – meninggal", "Kuman – janda", "Rumah sakit – rumah tangga", "Kuman – meninggal", "Bakteri – istri"], correct: 4 },
+        { stem: "_____ berkaitan dengan KETUA, sebagaimana PROVINSI berkaitan dengan _____", options: ["Bendahara – daerah istimewa", "Organisasi – gubernur", "Sekretaris – sekretaris daerah", "Anggota – rakyat", "Jabatan – kabupaten"], correct: 1 },
+        { stem: "_____ berhubungan dengan EMAS, sebagaimana AYAH berhubungan dengan _____", options: ["Perunggu – anak", "Perak – kakek", "Berlian – paman", "Cincin – warisan", "Logam – keluarga"], correct: 1 },
+        { stem: "_____ berhubungan dengan AKTOR, sebagaimana KOMANDAN berhubungan dengan _____", options: ["Film – pangkat", "Sutradara – prajurit", "Artis – pasukan", "Sutradara – batalion", "Film – senjata"], correct: 2 },
+        { stem: "_____ berhubungan dengan RUMAH, sebagaimana KAPAS berhubungan dengan _____", options: ["Ruangan – pohon", "Kokoh – empuk", "Atap – tenun", "Batu bata – pakaian", "Cat – putih"], correct: 3 },
+        { stem: "_____ berhubungan dengan PENYAKIT, sebagaimana BENTURAN berhubungan dengan _____", options: ["Virus – tulang", "Kuman – memar", "Kesehatan – luka", "Obat – otot", "Menderita – kecelakaan"], correct: 1 },
+        { stem: "_____ berhubungan dengan SEPAKBOLA, sebagaimana BERBISIK berhubungan dengan _____", options: ["Kompetisi – suara", "Kiper – komunikasi", "Liga – berjalan", "Futsal – berbicara", "Lapangan – rasa takut"], correct: 1 },
+        { stem: "_____ berhubungan dengan BASAH, sebagaimana MAKAN berhubungan dengan _____", options: ["Banjir – sehat", "Air – lapar", "Hujan – kenyang", "Dingin – minum", "Kering – makanan"], correct: 2 },
+        { stem: "_____ berhubungan dengan KEPERCAYAAN, sebagaimana KESALAHAN berhubungan dengan _____", options: ["Kekuatan – kecerobohan", "Penghianatan – kesempurnaan", "Kebaikan – kelemahan", "Ketakutan – ketelitian", "Keyakinan – ketidakmampuan"], correct: 0 },
+        { stem: "_____ berhubungan dengan KOKI, sebagaimana BUKU berhubungan dengan _____", options: ["Restoran – penerbit", "Makanan – perpustakaan", "Pisau – pelajar", "Dapur – penulis", "Rasa – penyunting"], correct: 3 },
+        { stem: "_____ berhubungan dengan PENJAHIT, sebagaimana TANG berhubungan dengan _____", options: ["Kain – kerusakan", "Jarum – montir", "Gunting – obeng", "Mesin jahit – mobil", "Pakaian – perbaikan"], correct: 1 },
+        { stem: "_____ berhubungan dengan DOMPET, sebagaimana BENANG berhubungan dengan _____", options: ["Wadah – jarum", "Kulit – kain", "Uang – pakaian", "Foto – sutra", "Uang – kapas"], correct: 2 },
+        { stem: "_____ berhubungan dengan PENJAHAT sebagaimana KEBUN berhubungan dengan _____", options: ["Pengadilan – makanan", "Pencopet – buah", "Penjara – pupuk", "Hukuman – bumbu dapur", "Penjara – tanaman"], correct: 4 },
+        { stem: "Peluit berhubungan dengan …, sebagaimana … berhubungan dengan prajurit.", options: ["wasit — senjata", "polisi — markas", "penalti — desersi", "permainan — perang", "kereta — pasukan"], correct: 0 },
+        { stem: "Merdeka berhubungan dengan …, sebagaimana … berhubungan dengan penjara.", options: ["pahlawan — narapidana", "proklamasi — sidang", "penjajahan — kebebasan", "bebas — jeruji besi", "berontak — hukuman"], correct: 3 },
+        { stem: "Gemetar berhubungan dengan sebagaimana … berhubungan dengan lucu.", options: ["lapar — geli", "sakit — lelucon", "gugup — parodi", "takut — tertawa", "bahaya — pelawak"], correct: 3 },
+        { stem: "Senja berhubungan dengan …, sebagaimana … berhubungan dengan berlari.", options: ["malam — berjalan", "petang — kejar", "waktu — cepat", "siang — kaki", "bulan — berdiri"], correct: 0 },
+        { stem: "Matematika berhubungan dengan …, sebagaimana … berhubungan dengan mobil.", options: ["matriks — transportasi", "rumus — jalan", "pelajaran — sedan", "angka — kendaraan", "hitungan — mesin"], correct: 3 },
+        { stem: "Laptop berhubungan dengan …, sebagaimana … berhubungan dengan busana.", options: ["komputer — kaos", "printer — sandal", "telepon genggam — tali", "layar — kaos", "internet — semir"], correct: 0 },
+        { stem: "Toko berhubungan dengan …, sebagaimana … berhubungan dengan ikan.", options: ["kasir — akuarium", "pembeli — cacing", "super market — paus", "makanan — pancing", "pakaian — bakar"], correct: 0 }
+    ];
+
+    // State
+    let db = null;
+    let currentIdx = 0;                 // 0-based
+    let userSelections = new Array(SOAL_DATA.length).fill(null); // index jawaban user
+    let isSummaryMode = false;           // apakah sedang melihat hasil akhir
+    let totalSoal = SOAL_DATA.length;
+
+    // DOM elements
+    const dynamicArea = document.getElementById('dynamicArea');
+    const qNumSpan = document.getElementById('qNum');
+    const totalQSpan = document.getElementById('totalQ');
+    const scoreSpan = document.getElementById('currentScore');
+
+    function hitungSkor() {
+        let correct = 0;
+        for (let i = 0; i < userSelections.length; i++) {
+            if (userSelections[i] !== null && userSelections[i] === SOAL_DATA[i].correct) correct++;
+        }
+        return correct;
+    }
+
+    function updateHeaderStats() {
+        qNumSpan.innerText = isSummaryMode ? '✓' : (currentIdx + 1);
+        totalQSpan.innerText = totalSoal;
+        scoreSpan.innerText = hitungSkor();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function formatStem(text) {
+        return text.replace(/_____/g, '<span class="placeholder-highlight">______</span>')
+                   .replace(/…/g, '<span class="placeholder-highlight">...</span>');
+    }
+
+    // =================== MODE RINGKASAN (SEMUA JAWABAN) ===================
+    function tampilkanSemuaJawaban() {
+        const skorAkhir = hitungSkor();
+        let allHtml = `
+            <div style="text-align: center; margin-bottom: 24px;">
+                <div class="score-circle">🎯 ${skorAkhir} / ${totalSoal}</div>
+                <p style="margin-top: 8px;">✅ Kamu telah menjawab ${userSelections.filter(a => a !== null).length} dari ${totalSoal} soal</p>
+                <button id="resetFromSummaryBtn" class="btn-warning" style="margin-top: 8px;">⟳ Mulai Ulang Kuis</button>
+            </div>
+            <div class="summary-container">
+        `;
+        for (let i = 0; i < SOAL_DATA.length; i++) {
+            const q = SOAL_DATA[i];
+            const userAnsIdx = userSelections[i];
+            const isCorrect = (userAnsIdx !== null && userAnsIdx === q.correct);
+            const userText = (userAnsIdx !== null) ? q.options[userAnsIdx] : "(Tidak dijawab)";
+            const correctText = q.options[q.correct];
+            const statusClass = isCorrect ? "correct-sum" : "wrong-sum";
+            allHtml += `
+                <div class="answer-row ${statusClass}">
+                    <div style="font-weight: 700; margin-bottom: 6px;">${i+1}. ${escapeHtml(q.stem)}</div>
+                    <div>📌 Jawabanmu: ${escapeHtml(userText)}</div>
+                    <div>🔑 Kunci: ${escapeHtml(correctText)} ${isCorrect ? '✓ Benar' : '✗ Salah'}</div>
+                </div>
+            `;
+        }
+        allHtml += `</div><div style="margin-top: 20px;"><button id="backToQuizBtn" class="btn-primary">◀ Kembali ke soal per soal</button></div>`;
+        dynamicArea.innerHTML = allHtml;
+
+        document.getElementById('resetFromSummaryBtn')?.addEventListener('click', () => {
+            if (confirm('Reset semua jawaban? Kuis akan dimulai dari awal.')) {
+                userSelections.fill(null);
+                currentIdx = 0;
+                isSummaryMode = false;
+                updateHeaderStats();
+                renderSoalSaatIni();
+            }
+        });
+        document.getElementById('backToQuizBtn')?.addEventListener('click', () => {
+            isSummaryMode = false;
+            updateHeaderStats();
+            renderSoalSaatIni();
+        });
+    }
+
+    // =================== MODE SOAL SATU PER SATU ===================
+    function renderSoalSaatIni() {
+        if (isSummaryMode) {
+            tampilkanSemuaJawaban();
+            return;
+        }
+        if (!db) return;
+        // ambil data dari sqlite (soal berdasarkan id = currentIdx+1)
+        const stmt = db.prepare("SELECT stem, opt_a, opt_b, opt_c, opt_d, opt_e, correct_idx FROM questions WHERE id = ?");
+        stmt.bind([currentIdx + 1]);
+        if (stmt.step()) {
+            const row = stmt.getAsObject();
+            const soal = {
+                stem: row.stem,
+                options: [row.opt_a, row.opt_b, row.opt_c, row.opt_d, row.opt_e],
+                correct: row.correct_idx
+            };
+            renderKotakSoal(soal);
+        } else {
+            dynamicArea.innerHTML = "<div>Gagal memuat soal</div>";
+        }
+        stmt.free();
+    }
+
+    function renderKotakSoal(soal) {
+        const currentAnswer = userSelections[currentIdx];
+        const sudahDijawab = (currentAnswer !== null);
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        
+        let optionsHtml = '';
+        for (let i = 0; i < soal.options.length; i++) {
+            let optClass = '';
+            if (sudahDijawab) {
+                if (i === soal.correct) optClass = 'correct-highlight';
+                if (i === currentAnswer && i !== soal.correct) optClass = 'wrong-highlight';
+                if (i === currentAnswer) optClass += ' selected-opt';
+            } else {
+                if (i === currentAnswer) optClass = 'selected-opt';
+            }
+            optionsHtml += `
+                <div class="opt ${optClass}" data-opt-index="${i}">
+                    <div class="opt-letter">${letters[i]}</div>
+                    <div>${escapeHtml(soal.options[i])}</div>
+                </div>
+            `;
+        }
+        
+        let feedbackMsg = '';
+        if (sudahDijawab) {
+            const isCorrect = (currentAnswer === soal.correct);
+            if (isCorrect) {
+                feedbackMsg = `✅ Tepat! Jawaban: ${escapeHtml(soal.options[soal.correct])}.`;
+            } else {
+                feedbackMsg = `❌ Belum tepat. Jawaban yang benar adalah: ${escapeHtml(soal.options[soal.correct])}.`;
+            }
+        } else {
+            feedbackMsg = `📝 Pilih opsi yang paling sesuai untuk melengkapi analogi.`;
+        }
+        
+        const sudahMenjawabCount = userSelections.filter(v => v !== null).length;
+        const html = `
+            <div class="question">
+                <p>${formatStem(soal.stem)}</p>
+            </div>
+            <div class="options" id="optionsContainer">
+                ${optionsHtml}
+            </div>
+            <div class="feedback">
+                ${feedbackMsg}
+            </div>
+            <div class="action-group">
+                <button id="prevBtn" ${currentIdx === 0 ? 'disabled' : ''}>◀ Sebelumnya</button>
+                <button id="resetBtn" class="btn-warning">⟳ Reset Semua</button>
+                <button id="nextBtn" ${currentIdx === totalSoal-1 ? 'disabled' : ''}>Berikutnya ▶</button>
+            </div>
+            <div class="action-group">
+                <button id="submitAllBtn" class="btn-success">📋 SUBMIT & LIHAT SEMUA JAWABAN + SKOR</button>
+            </div>
+            <div class="progress-text">
+                📊 Progres: ${sudahMenjawabCount}/${totalSoal} terjawab • Skor saat ini: ${hitungSkor()}
+                ${sudahMenjawabCount === totalSoal ? '<span style="color:#16a34a;"> ✔️ Semua soal sudah dijawab, klik submit untuk hasil!</span>' : ''}
+            </div>
+        `;
+        dynamicArea.innerHTML = html;
+        
+        // event pilihan jawaban (hanya jika belum dijawab)
+        if (!sudahDijawab) {
+            const optionDivs = document.querySelectorAll('.opt');
+            optionDivs.forEach(div => {
+                div.addEventListener('click', (e) => {
+                    if (userSelections[currentIdx] !== null) return;
+                    const idx = parseInt(div.dataset.optIndex);
+                    userSelections[currentIdx] = idx;
+                    updateHeaderStats();
+                    renderSoalSaatIni();  // refresh dengan feedback
+                });
+            });
+        }
+        
+        // navigasi
+        const prev = document.getElementById('prevBtn');
+        const next = document.getElementById('nextBtn');
+        const resetAll = document.getElementById('resetBtn');
+        const submitBtn = document.getElementById('submitAllBtn');
+        
+        if (prev) {
+            prev.addEventListener('click', () => {
+                if (currentIdx > 0) {
+                    currentIdx--;
+                    updateHeaderStats();
+                    renderSoalSaatIni();
+                }
+            });
+        }
+        if (next) {
+            next.addEventListener('click', () => {
+                if (currentIdx < totalSoal - 1) {
+                    currentIdx++;
+                    updateHeaderStats();
+                    renderSoalSaatIni();
+                } else {
+                    if (userSelections[currentIdx] === null) {
+                        alert("Silakan jawab soal terakhir terlebih dahulu, atau langsung gunakan tombol SUBMIT.");
+                    }
+                }
+            });
+        }
+        if (resetAll) {
+            resetAll.addEventListener('click', () => {
+                if (confirm('⚠️ Reset semua jawaban? Seluruh progres akan dihapus.')) {
+                    userSelections.fill(null);
+                    currentIdx = 0;
+                    updateHeaderStats();
+                    renderSoalSaatIni();
+                }
+            });
+        }
+        if (submitBtn) {
+            submitBtn.addEventListener('click', () => {
+                const answered = userSelections.filter(a => a !== null).length;
+                if (answered < totalSoal) {
+                    if (!confirm(`Kamu baru menjawab ${answered} dari ${totalSoal} soal. Soal kosong akan otomatis salah. Lanjutkan melihat hasil akhir?`)) {
+                        return;
+                    }
+                }
+                isSummaryMode = true;
+                updateHeaderStats();
+                tampilkanSemuaJawaban();
+            });
+        }
+    }
+
+    // =================== INISIALISASI SQLITE ===================
+    function inisialisasiDatabase() {
+        window.initSqlJs({ locateFile: filename => `https://sql.js.org/dist/${filename}` })
+            .then(SQL => {
+                db = new SQL.Database();
+                db.run(`CREATE TABLE questions (
+                    id INTEGER PRIMARY KEY,
+                    stem TEXT,
+                    opt_a TEXT,
+                    opt_b TEXT,
+                    opt_c TEXT,
+                    opt_d TEXT,
+                    opt_e TEXT,
+                    correct_idx INTEGER
+                )`);
+                const insert = db.prepare(`INSERT INTO questions VALUES (?,?,?,?,?,?,?,?)`);
+                for (let i = 0; i < SOAL_DATA.length; i++) {
+                    const q = SOAL_DATA[i];
+                    insert.run([i+1, q.stem, q.options[0], q.options[1], q.options[2], q.options[3], q.options[4], q.correct]);
+                }
+                insert.free();
+                updateHeaderStats();
+                renderSoalSaatIni();
+            })
+            .catch(err => {
+                dynamicArea.innerHTML = `<div style="color:red;">Gagal load SQLite: ${err.message}</div>`;
+            });
+    }
+
+    inisialisasiDatabase();
+</script>
+</body>
+</html>
